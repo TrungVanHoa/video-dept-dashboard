@@ -1,364 +1,62 @@
 {
   "title": "Video Production Dept",
   "teams": [
-    {
-      "id": "leadership",
-      "name": "Leadership",
-      "color": "#ff8a3d"
-    },
-    {
-      "id": "editor",
-      "name": "Team Editor",
-      "color": "#f4d03f"
-    },
-    {
-      "id": "motion",
-      "name": "Team Motion & Graphic",
-      "color": "#cdf27e"
-    },
-    {
-      "id": "content",
-      "name": "Content",
-      "color": "#8f7bff"
-    },
-    {
-      "id": "production",
-      "name": "Production",
-      "color": "#5fd0e8"
-    }
+    { "id": "leadership", "name": "Leadership", "color": "#ff8a3d" },
+    { "id": "editor", "name": "Team Editor", "color": "#f4d03f" },
+    { "id": "motion", "name": "Team Motion & Graphic", "color": "#cdf27e" },
+    { "id": "content", "name": "Content", "color": "#8f7bff" },
+    { "id": "production", "name": "Production", "color": "#5fd0e8" }
   ],
   "people": [
-    {
-      "id": "nguyen-truong",
-      "name": "Nguyen Truong",
-      "title": "Head – Video Production Dept",
-      "team": "leadership",
-      "parent": null,
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "dustin-ngo",
-      "name": "Dustin Ngo",
-      "title": "Team Lead – Video Editor",
-      "team": "editor",
-      "parent": "nguyen-truong",
-      "skills": [],
-      "photo": "",
-      "description": "Leads the editing team and oversees pre-production planning."
-    },
-    {
-      "id": "long-nguyen",
-      "name": "Long Nguyen",
-      "title": "Senior – Video Editor",
-      "team": "editor",
-      "parent": "dustin-ngo",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "thinh-pham",
-      "name": "Thinh Pham",
-      "title": "Senior – Video Editor",
-      "team": "editor",
-      "parent": "dustin-ngo",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "phuc-tran",
-      "name": "Phuc Tran",
-      "title": "Senior – Video Editor",
-      "team": "editor",
-      "parent": "dustin-ngo",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "chau-phan",
-      "name": "Chau Phan",
-      "title": "Video Editor",
-      "team": "editor",
-      "parent": "dustin-ngo",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "tung-mai",
-      "name": "Tung Mai",
-      "title": "Video Editor",
-      "team": "editor",
-      "parent": "dustin-ngo",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "cuong-nguyen",
-      "name": "Cuong Nguyen",
-      "title": "Video Editor",
-      "team": "editor",
-      "parent": "dustin-ngo",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "khanh-bui",
-      "name": "Khanh Bui",
-      "title": "Video Editor",
-      "team": "editor",
-      "parent": "dustin-ngo",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "trung-nguyen",
-      "name": "Trung Nguyen",
-      "title": "Team Lead – Motion Graphic Designer",
-      "team": "motion",
-      "parent": "nguyen-truong",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "thach-pham",
-      "name": "Thach Pham",
-      "title": "Sub Team Lead & Senior – Motion Graphic Designer",
-      "team": "motion",
-      "parent": "trung-nguyen",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "thoi-le",
-      "name": "Thoi Le",
-      "title": "Motion Graphic Designer",
-      "team": "motion",
-      "parent": "thach-pham",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "dang-nguyen",
-      "name": "Dang Nguyen",
-      "title": "Motion Designer",
-      "team": "motion",
-      "parent": "thach-pham",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "viet-doan",
-      "name": "Viet Doan",
-      "title": "Motion Designer",
-      "team": "motion",
-      "parent": "thach-pham",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "huy-vo",
-      "name": "Huy Vo",
-      "title": "Sub Team Lead & Senior – Graphic Designer",
-      "team": "motion",
-      "parent": "trung-nguyen",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "nguyen-ho",
-      "name": "Nguyen Ho",
-      "title": "Graphic Designer",
-      "team": "motion",
-      "parent": "huy-vo",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "lieu-truong",
-      "name": "Lieu Truong",
-      "title": "Graphic Designer",
-      "team": "motion",
-      "parent": "huy-vo",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "abby",
-      "name": "Abby",
-      "title": "Content Editor",
-      "team": "content",
-      "parent": "nguyen-truong",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "piotr-krzewinski",
-      "name": "Piotr Krzewinski",
-      "title": "Video Content Producer",
-      "team": "content",
-      "parent": "nguyen-truong",
-      "skills": [],
-      "photo": ""
-    },
-    {
-      "id": "heidi",
-      "name": "Heidi",
-      "title": "Video Production Coordinator",
-      "team": "production",
-      "parent": "nguyen-truong",
-      "skills": [],
-      "photo": ""
-    }
+    { "id": "nguyen-truong", "name": "Nguyen Truong", "title": "Head – Video Production Dept", "team": "leadership", "parent": null, "skills": [], "photo": "" },
+
+    { "id": "dustin-ngo", "name": "Dustin Ngo", "title": "Team Lead – Video Editor", "team": "editor", "parent": "nguyen-truong", "skills": [], "photo": "" },
+    { "id": "long-nguyen", "name": "Long Nguyen", "title": "Senior – Video Editor", "team": "editor", "parent": "dustin-ngo", "skills": [], "photo": "" },
+    { "id": "thinh-pham", "name": "Thinh Pham", "title": "Senior – Video Editor", "team": "editor", "parent": "dustin-ngo", "skills": [], "photo": "" },
+    { "id": "phuc-tran", "name": "Phuc Tran", "title": "Senior – Video Editor", "team": "editor", "parent": "dustin-ngo", "skills": [], "photo": "" },
+    { "id": "chau-phan", "name": "Chau Phan", "title": "Video Editor", "team": "editor", "parent": "dustin-ngo", "skills": [], "photo": "" },
+    { "id": "tung-mai", "name": "Tung Mai", "title": "Video Editor", "team": "editor", "parent": "dustin-ngo", "skills": [], "photo": "" },
+    { "id": "cuong-nguyen", "name": "Cường Nguyễn", "title": "Video Editor", "team": "editor", "parent": "dustin-ngo", "skills": [], "photo": "" },
+    { "id": "khanh-bui", "name": "Khanh Bui", "title": "Video Editor", "team": "editor", "parent": "dustin-ngo", "skills": [], "photo": "" },
+
+    { "id": "trung-nguyen", "name": "Trung Nguyen", "title": "Team Lead – Motion Graphic Designer", "team": "motion", "parent": "nguyen-truong", "skills": [], "photo": "" },
+    { "id": "thach-pham", "name": "Thach Pham", "title": "Sub Team Lead & Senior – Motion Graphic Designer", "team": "motion", "parent": "trung-nguyen", "skills": [], "photo": "" },
+    { "id": "thoi-le", "name": "Thoi Le", "title": "Motion Graphic Designer", "team": "motion", "parent": "thach-pham", "skills": [], "photo": "" },
+    { "id": "dang-nguyen", "name": "Dang Nguyen", "title": "Motion Designer", "team": "motion", "parent": "thach-pham", "skills": [], "photo": "" },
+    { "id": "viet-doan", "name": "Viet Doan", "title": "Motion Designer", "team": "motion", "parent": "thach-pham", "skills": [], "photo": "" },
+    { "id": "huy-vo", "name": "Huy Vo", "title": "Sub Team Lead & Senior – Graphic Designer", "team": "motion", "parent": "trung-nguyen", "skills": [], "photo": "" },
+    { "id": "nguyen-ho", "name": "Nguyen Ho", "title": "Graphic Designer", "team": "motion", "parent": "huy-vo", "skills": [], "photo": "" },
+    { "id": "lieu-truong", "name": "Lieu Truong", "title": "Graphic Designer", "team": "motion", "parent": "huy-vo", "skills": [], "photo": "" },
+
+    { "id": "abby", "name": "Abby", "title": "Content Editor", "team": "content", "parent": "nguyen-truong", "skills": [], "photo": "" },
+    { "id": "piotr-krzewinski", "name": "Piotr Krzewinski", "title": "Video Content Producer", "team": "content", "parent": "nguyen-truong", "skills": [], "photo": "" },
+    { "id": "heidi", "name": "Heidi", "title": "Video Production Coordinator", "team": "production", "parent": "nguyen-truong", "skills": [], "photo": "" }
   ],
   "steps": [
-    {
-      "id": "pre-production",
-      "name": "Pre-production",
-      "lanes": [
-        {
-          "label": "",
-          "note": "",
-          "people": [
-            "dustin-ngo",
-            "long-nguyen",
-            "nguyen-truong",
-            "abby",
-            "heidi"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "filming",
-      "name": "Filming",
-      "lanes": [
-        {
-          "label": "",
-          "note": "Video Editor team",
-          "people": [
-            "dustin-ngo",
-            "long-nguyen",
-            "thinh-pham",
-            "phuc-tran",
-            "chau-phan",
-            "tung-mai",
-            "cuong-nguyen",
-            "khanh-bui"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "content-cut",
-      "name": "Content Cut",
-      "lanes": [
-        {
-          "label": "",
-          "note": "",
-          "people": [
-            "abby",
-            "nguyen-truong",
-            "piotr-krzewinski"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "design-animation",
-      "name": "Design Animation",
-      "lanes": [
-        {
-          "label": "",
-          "note": "",
-          "people": [
-            "huy-vo",
-            "nguyen-ho",
-            "lieu-truong",
-            "thoi-le",
-            "thach-pham",
-            "trung-nguyen"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "motion-animation",
-      "name": "Motion Animation",
-      "lanes": [
-        {
-          "label": "",
-          "note": "",
-          "people": [
-            "thoi-le",
-            "thach-pham",
-            "trung-nguyen",
-            "dang-nguyen",
-            "viet-doan"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "edit-video",
-      "name": "Edit Video",
-      "lanes": [
-        {
-          "label": "",
-          "note": "Video Editor team",
-          "people": [
-            "dustin-ngo",
-            "long-nguyen",
-            "thinh-pham",
-            "phuc-tran",
-            "chau-phan",
-            "tung-mai",
-            "cuong-nguyen",
-            "khanh-bui"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "qc",
-      "name": "QC",
-      "lanes": [
-        {
-          "label": "Animation",
-          "note": "",
-          "people": [
-            "trung-nguyen",
-            "thach-pham",
-            "huy-vo"
-          ]
-        },
-        {
-          "label": "Edit",
-          "note": "Peer cross-review · rotating, no fixed QC owner",
-          "people": [
-            "dustin-ngo",
-            "long-nguyen",
-            "thinh-pham",
-            "phuc-tran",
-            "chau-phan",
-            "tung-mai",
-            "cuong-nguyen",
-            "khanh-bui"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "video-delivery",
-      "name": "Video Delivery",
-      "lanes": [
-        {
-          "label": "",
-          "note": "",
-          "people": [
-            "heidi"
-          ]
-        }
-      ]
-    }
+    { "id": "pre-production", "name": "Pre-production", "lanes": [
+      { "label": "", "note": "", "people": ["dustin-ngo", "long-nguyen", "nguyen-truong", "abby", "heidi"] }
+    ] },
+    { "id": "filming", "name": "Filming", "lanes": [
+      { "label": "", "note": "Video Editor team", "people": ["dustin-ngo", "long-nguyen", "thinh-pham", "phuc-tran", "chau-phan", "tung-mai", "cuong-nguyen", "khanh-bui"] }
+    ] },
+    { "id": "content-cut", "name": "Content Cut", "lanes": [
+      { "label": "", "note": "", "people": ["abby", "nguyen-truong", "piotr-krzewinski"] }
+    ] },
+    { "id": "design-animation", "name": "Design Animation", "lanes": [
+      { "label": "", "note": "", "people": ["huy-vo", "nguyen-ho", "lieu-truong", "thoi-le", "thach-pham", "trung-nguyen"] }
+    ] },
+    { "id": "motion-animation", "name": "Motion Animation", "lanes": [
+      { "label": "", "note": "", "people": ["thoi-le", "thach-pham", "trung-nguyen", "dang-nguyen", "viet-doan"] }
+    ] },
+    { "id": "edit-video", "name": "Edit Video", "lanes": [
+      { "label": "", "note": "Video Editor team", "people": ["dustin-ngo", "long-nguyen", "thinh-pham", "phuc-tran", "chau-phan", "tung-mai", "cuong-nguyen", "khanh-bui"] }
+    ] },
+    { "id": "qc", "name": "QC", "lanes": [
+      { "label": "Animation", "note": "", "people": ["trung-nguyen", "thach-pham", "huy-vo"] },
+      { "label": "Edit", "note": "Peer cross-review · rotating, no fixed QC owner", "people": ["dustin-ngo", "long-nguyen", "thinh-pham", "phuc-tran", "chau-phan", "tung-mai", "cuong-nguyen", "khanh-bui"] }
+    ] },
+    { "id": "video-delivery", "name": "Video Delivery", "lanes": [
+      { "label": "", "note": "", "people": ["heidi"] }
+    ] }
   ]
 }

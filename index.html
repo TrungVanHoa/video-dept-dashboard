@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Production Dept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Syne:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30" fill="currentColor"><circle cx="16" cy="7" r="5.5"/><circle cx="16" cy="25" r="5.5"/><circle cx="7" cy="16" r="5.5"/><circle cx="25" cy="16" r="5.5"/></svg>
+      </div>
+      <nav class="rail-nav">
+        <button class="rbtn active" data-view="org" title="Org Chart" aria-label="Org Chart">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2.5" y="16" width="6" height="5" rx="1"/><rect x="15.5" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5.5 16v-4h13v4"/></svg>
+        </button>
+        <button class="rbtn" data-view="flow" title="Workflow" aria-label="Workflow">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 7.5v9M8 6c6 0 8 2 8.5 4M8 18c6 0 8-2 8.5-4"/></svg>
+        </button>
+        <button class="rbtn" data-view="edit" title="Edit" aria-label="Edit">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+        </button>
+      </nav>
+      <span class="rail-dot" id="connDot" title="GitHub not connected"></span>
+    </aside>
+
+    <div class="content">
+      <header class="head">
+        <div>
+          <div class="eyebrow" id="eyebrow">Video Production Dept</div>
+          <h1 id="pageTitle">Org Chart</h1>
+        </div>
+        <div class="save-bar" id="saveBar" hidden>
+          <span class="pill-warn">● Unsaved changes</span>
+          <button class="btn ghost" id="btnDiscard">Discard</button>
+          <button class="btn primary" id="btnSave">Save to GitHub</button>
+        </div>
+      </header>
+
+      <main>
+        <section id="view-org" class="view active"></section>
+        <section id="view-flow" class="view"></section>
+        <section id="view-edit" class="view"></section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="modal">
+    <button class="mclose" id="modalClose" aria-label="Close">×</button>
+    <div id="modalBody"></div>
+  </dialog>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
