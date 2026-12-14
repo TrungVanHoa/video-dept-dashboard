@@ -31,8 +31,6 @@
   let state = null;         // working copy (what everyone sees + local edits)
   let savedStr = "";        // JSON of what's committed on GitHub
   let pending = {};         // personId -> dataURL of photos not yet uploaded
-  const collapsed = new Set();
-  let treeZoom = 1;
   let view = "org", editTab = "members", selMember = null;
 
   const person = id => state.people.find(p => p.id === id);
@@ -176,41 +174,182 @@
     return b;
   }
 
-  // ============================================================ ORG CHART
-  function renderOrg() {
-    const root = $("#view-org");
-    const ids = new Set(state.people.map(p => p.id));
-    const tops = state.people.filter(p => !p.parent || !ids.has(p.parent));
+  // ============================================================ ORG CHART (stage: wheel = zoom, drag = pan)
+  const OL = { SLOT: 164, SLOT_M: 204, GAP: 50, LV: 250, CARD: 115, ORIG: 134, GPAD: 56 };
+  const vp = { k: 1, x: 0, y: 0, ready: false };
+  let drag = null, moved = false, stageEl = null, worldEl = null, zvalEl = null, worldW = 0, worldH = 0;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-    const nodeLi = p => {
-      const ch = children(p.id), open = !collapsed.has(p.id);
-      const node = el("div", { class: "node" },
-        el("button", { class: "avbtn", "aria-label": `Open profile: ${p.name}`, onclick: () => openPerson(p.id) }, avatar(p)),
-        el("div", { class: "nm", text: p.name }),
-        el("div", { class: "rl", text: p.title }),
-        ch.length ? el("button", { class: "tog", title: open ? "Collapse" : "Expand",
-          onclick: () => { open ? collapsed.add(p.id) : collapsed.delete(p.id); renderOrg(); } },
-          `${ch.length} ${open ? "▾" : "▸"}`) : null);
-      node.querySelector(".avatar").parentElement.style.setProperty("--c", team(p).color);
-      return el("li", {}, node, ch.length && open ? el("ul", {}, ch.map(nodeLi)) : null);
+  // A person with 2+ managers (parent + alsoReportsTo) that all share the same boss belongs to a "shared group".
+  function groupOf(m) {
+    const ids = [...new Set([m.parent, ...(m.alsoReportsTo || [])])].filter(id => id && person(id));
+    if (ids.length < 2) return null;
+    const ps = ids.map(id => person(id).parent);
+    if (!ps.every(x => x === ps[0])) return null;
+    return { key: [...ids].sort().join("|"), ids, parent: ps[0] };
+  }
+
+  function buildUnit(p) {
+    const kids = children(p.id).filter(c => !groupOf(c));
+    const groups = new Map();
+    state.people.forEach(m => {
+      const g = groupOf(m);
+      if (g && g.parent === p.id) {
+        if (!groups.has(g.key)) groups.set(g.key, { ids: g.ids, members: [] });
+        groups.get(g.key).members.push(m);
+      }
+    });
+    const units = [], done = new Set();
+    kids.forEach(k => {
+      if (done.has(k.id)) return;
+      const g = [...groups.values()].find(x => x.ids.includes(k.id));
+      if (g) {
+        const managers = kids.filter(c => g.ids.includes(c.id) && !done.has(c.id));
+        groups.delete([...groups.entries()].find(([, v]) => v === g)[0]);
+        managers.forEach(c => done.add(c.id));
+        units.push({ shared: true, managers, members: g.members });
+      } else units.push(buildUnit(k));
+    });
+    return { p, kids: units };
+  }
+
+  function layoutOrg() {
+    const nodes = [], edges = [], groups = [];
+    let maxY = 0;
+    const add = (p, cx, y) => { nodes.push({ p, cx, y }); maxY = Math.max(maxY, y + OL.CARD + 30); };
+    const edge = (x1, y1, x2, y2) => edges.push([x1, y1, x2, y2]);
+
+    const measure = u => {
+      if (u.shared) {
+        u.gw = u.members.length * OL.SLOT + OL.GPAD;
+        u.w = Math.max(OL.SLOT, u.managers.length * OL.SLOT_M, u.gw);
+      } else {
+        u.kw = u.kids.reduce((a, k) => a + measure(k), 0) + OL.GAP * Math.max(0, u.kids.length - 1);
+        u.w = Math.max(OL.SLOT, u.kw);
+      }
+      return u.w;
+    };
+    // returns the x positions the parent should connect to
+    const place = (u, x0, d) => {
+      const y = d * OL.LV;
+      if (u.shared) {
+        const cx = x0 + u.w / 2, m = u.managers.length, gy = y + OL.LV;
+        const mx = u.managers.map((p, i) => cx + (i - (m - 1) / 2) * OL.SLOT_M);
+        u.managers.forEach((p, i) => { add(p, mx[i], y); edge(mx[i], y + OL.ORIG, cx, gy - 34); });
+        groups.push({ x: cx - u.gw / 2, y: gy - 34, w: u.gw, h: OL.CARD + 34 + 40 });
+        u.members.forEach((p, i) => add(p, cx + (i - (u.members.length - 1) / 2) * OL.SLOT, gy));
+        maxY = Math.max(maxY, gy + OL.CARD + 60);
+        return mx;
+      }
+      let x = x0 + (u.w - u.kw) / 2;
+      const anchors = [];
+      u.kids.forEach(k => { anchors.push(...place(k, x, d + 1)); x += k.w + OL.GAP; });
+      const cx = anchors.length ? (anchors[0] + anchors[anchors.length - 1]) / 2 : x0 + u.w / 2;
+      add(u.p, cx, y);
+      anchors.forEach(a => edge(cx, y + OL.ORIG, a, y + OL.LV));
+      return [cx];
     };
 
-    const oldCard = $(".tree-card"), keep = oldCard ? oldCard.scrollLeft : null;
-    const zoomBy = d => { treeZoom = Math.min(1.2, Math.max(0.5, +(treeZoom + d).toFixed(2))); renderOrg(); };
-    const card = el("div", { class: "glass tree-card" }, el("div", { class: "tree", style: `zoom:${treeZoom}` }, el("ul", {}, tops.map(nodeLi))));
-    root.replaceChildren(
-      el("div", { class: "toolbar" },
-        el("div", { class: "legend" }, state.teams.map(t => el("span", {}, el("i", { style: `background:${t.color}` }), t.name))),
-        el("div", { class: "tb-right" },
-          el("span", { class: "hint", text: "Click a photo to view profile" }),
-          el("button", { class: "btn sm", text: "−", title: "Zoom out", onclick: () => zoomBy(-0.1) }),
-          el("span", { class: "hint", text: Math.round(treeZoom * 100) + "%" }),
-          el("button", { class: "btn sm", text: "+", title: "Zoom in", onclick: () => zoomBy(0.1) }),
-          el("button", { class: "btn sm", text: "Expand all", onclick: () => { collapsed.clear(); renderOrg(); } }),
-          el("button", { class: "btn sm", text: "Collapse all", onclick: () => {
-            state.people.forEach(p => children(p.id).length && p.parent && collapsed.add(p.id)); renderOrg(); } }))),
-      card);
-    card.scrollLeft = keep != null ? keep : (card.scrollWidth - card.clientWidth) / 2;
+    const ids = new Set(state.people.map(p => p.id));
+    const roots = state.people.filter(p => (!p.parent || !ids.has(p.parent)) && !groupOf(p)).map(buildUnit);
+    let x = 0;
+    roots.forEach(u => { measure(u); place(u, x, 0); x += u.w + OL.GAP; });
+    return { nodes, edges, groups, W: Math.max(0, x - OL.GAP), H: maxY + 10 };
+  }
+
+  function elbow(x1, y1, x2, y2) {
+    if (Math.abs(x1 - x2) < 1) return `M${x1} ${y1}V${y2}`;
+    const m = y1 + (y2 - y1) * 0.5, dx = x2 > x1 ? 1 : -1, r = Math.min(16, Math.abs(x2 - x1) / 2);
+    return `M${x1} ${y1}V${m - r}Q${x1} ${m} ${x1 + dx * r} ${m}H${x2 - dx * r}Q${x2} ${m} ${x2} ${m + r}V${y2}`;
+  }
+
+  function applyVp() {
+    if (!worldEl) return;
+    worldEl.style.transform = `translate(${vp.x}px,${vp.y}px) scale(${vp.k})`;
+    zvalEl.textContent = Math.round(vp.k * 100) + "%";
+  }
+  function fitVp() {
+    const r = stageEl.getBoundingClientRect();
+    if (!r.width) return;
+    vp.k = clamp(Math.min((r.width - 120) / worldW, (r.height - 250) / worldH), 0.2, 1.1);
+    vp.x = (r.width - worldW * vp.k) / 2; vp.y = (r.height - worldH * vp.k) / 2 - 6;
+    vp.ready = true; applyVp();
+  }
+  function zoomAt(px, py, nk) {
+    nk = clamp(nk, 0.2, 2.5);
+    vp.x = px - (px - vp.x) * (nk / vp.k); vp.y = py - (py - vp.y) * (nk / vp.k); vp.k = nk; applyVp();
+  }
+  window.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!moved && Math.hypot(dx, dy) > 4) { moved = true; stageEl.classList.add("grabbing"); }
+    if (moved) { vp.x = drag.ox + dx; vp.y = drag.oy + dy; applyVp(); }
+  });
+  window.addEventListener("pointerup", () => { drag = null; if (stageEl) stageEl.classList.remove("grabbing"); });
+  window.addEventListener("resize", () => { if (view === "org" && stageEl && !vp.userMoved) fitVp(); });
+
+  function orgCard(p, cx, y) {
+    const lv = p.level == null ? 3 : p.level;
+    const ph = el("div", { class: "photo" });
+    const ini = () => { ph.textContent = initials(p.name); };
+    if (photoOf(p)) {
+      const img = el("img", { src: photoOf(p), alt: p.name, loading: "lazy", draggable: "false" });
+      img.onerror = () => { img.remove(); ini(); };
+      ph.append(img);
+    } else ini();
+    const c = el("button", { class: "card lv" + lv, "data-id": p.id, title: `${p.name} — ${p.title}`, "aria-label": `Open profile: ${p.name}` },
+      ph, el("span", { class: "tag", text: p.tag || p.title }), el("span", { class: "pill", text: p.name }));
+    c.style.left = cx + "px"; c.style.top = y + "px";
+    return c;
+  }
+
+  function renderOrg() {
+    const root = $("#view-org");
+    const lay = layoutOrg();
+    worldW = lay.W; worldH = lay.H;
+
+    const world = el("div", { class: "world" });
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "edges"); svg.setAttribute("width", lay.W); svg.setAttribute("height", lay.H);
+    svg.innerHTML = lay.edges.map(e => `<path d="${elbow(...e)}"/>`).join("");
+    world.append(svg);
+    lay.groups.forEach(g => world.append(el("div", { class: "group", style: `left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px` })));
+    lay.nodes.forEach(n => world.append(orgCard(n.p, n.cx, n.y)));
+    world.addEventListener("click", e => {
+      const c = e.target.closest(".card");
+      if (c && !moved) openPerson(c.dataset.id);
+    });
+
+    const zval = el("span", { text: "100%" });
+    const stage = el("div", { class: "stage" },
+      world,
+      el("div", { class: "otitle" }, el("i", { text: state.title }), el("b", { text: "Organization Chart" })),
+      el("div", { class: "olegend" }, (state.levels || []).map(l => el("span", { class: "lv" + l.id }, el("i"), l.name))),
+      el("div", { class: "ohint", text: "Scroll to zoom · Drag to move" }),
+      el("div", { class: "obrand" },
+        el("span", { class: "logo-mark" }),
+        el("b", { text: state.title.toUpperCase() })),
+      el("div", { class: "ctrl" },
+        el("button", { title: "Zoom out", text: "−", onclick: () => { const r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, vp.k / 1.25); } }),
+        zval,
+        el("button", { title: "Zoom in", text: "+", onclick: () => { const r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, vp.k * 1.25); } }),
+        el("button", { class: "wide", title: "Fit to screen", text: "Fit", onclick: () => { vp.userMoved = false; fitVp(); } })));
+    stage.querySelector(".logo-mark").innerHTML = '<svg viewBox="0 0 32 32" width="34" height="34" fill="currentColor"><circle cx="16" cy="7" r="5.5"/><circle cx="16" cy="25" r="5.5"/><circle cx="7" cy="16" r="5.5"/><circle cx="25" cy="16" r="5.5"/></svg>';
+
+    stage.addEventListener("wheel", e => {
+      e.preventDefault();
+      const r = stage.getBoundingClientRect();
+      vp.userMoved = true;
+      zoomAt(e.clientX - r.left, e.clientY - r.top, vp.k * Math.exp(-e.deltaY * 0.0016));
+    }, { passive: false });
+    stage.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || e.target.closest(".ctrl")) return;
+      drag = { sx: e.clientX, sy: e.clientY, ox: vp.x, oy: vp.y }; moved = false; vp.userMoved = true;
+    });
+
+    root.replaceChildren(stage);
+    stageEl = stage; worldEl = world; zvalEl = zval;
+    if (vp.ready) applyVp(); else fitVp();
   }
 
   // ============================================================ WORKFLOW
@@ -299,7 +438,7 @@
     const left = el("div", { class: "glass panel" },
       el("button", { class: "btn primary", text: "+ Add member", onclick: () => {
         let id = "new-member", n = 1; while (person(id)) id = `new-member-${++n}`;
-        state.people.push({ id, name: "New member", title: "Position", team: state.teams[0].id, parent: state.people[0] ? state.people[0].id : null, skills: [], photo: "" });
+        state.people.push({ id, name: "New member", title: "Position", team: state.teams[0].id, parent: state.people[0] ? state.people[0].id : null, level: 3, tag: "", alsoReportsTo: [], description: "", skills: [], photo: "" });
         selMember = id; markDirty(); renderEdit();
       } }), list);
 
@@ -333,6 +472,19 @@
       el("div", { class: "row2" },
         el("div", {}, el("label", { text: "Team" }), teamSel),
         el("div", {}, el("label", { text: "Reports to" }), parentSel)),
+      el("div", { class: "row2" },
+        el("div", {}, el("label", { text: "Level (card colour)" }),
+          el("select", { onchange: e => upd("level", +e.target.value) },
+            (state.levels || []).map(l => el("option", { value: l.id, text: l.name, selected: (p.level == null ? 3 : p.level) === l.id })))),
+        el("div", {}, el("label", { text: "Chart tag (short label)" }),
+          el("input", { type: "text", value: p.tag || "", placeholder: "e.g. Senior Editor", oninput: e => upd("tag", e.target.value) }))),
+      el("div", {}, el("label", { text: "Also reports to (shared management)" }),
+        el("div", { class: "sel-chips" }, (p.alsoReportsTo || []).map(person).filter(Boolean).map(m =>
+          el("span", { class: "xchip" }, m.name, el("button", { title: "Remove", text: "×", onclick: () => { p.alsoReportsTo = p.alsoReportsTo.filter(i => i !== m.id); markDirty(); renderEdit(); } })))),
+        el("select", { style: "margin-top:8px", onchange: e => { if (e.target.value) { p.alsoReportsTo = [...(p.alsoReportsTo || []), e.target.value]; markDirty(); renderEdit(); } } },
+          el("option", { value: "", text: "+ Add another manager…" }),
+          peopleOptions(new Set([p.id, p.parent, ...(p.alsoReportsTo || []), ...descendants(p.id)]))),
+        el("p", { class: "help", text: "Managers must share the same boss. People with 2+ managers are drawn together in one shared box under them." })),
       el("div", {}, el("label", { text: "Description" }),
         el("textarea", { placeholder: "Short intro: role, responsibilities, focus…", value: p.description || "",
           oninput: e => upd("description", e.target.value) })),
@@ -342,7 +494,7 @@
       el("div", { class: "actions" },
         el("button", { class: "btn danger", text: "Delete member", onclick: () => {
           if (!confirm(`Delete ${p.name}? Their direct reports move up one level and they are removed from all workflow steps.`)) return;
-          state.people.forEach(x => { if (x.parent === p.id) x.parent = p.parent; });
+          state.people.forEach(x => { if (x.parent === p.id) x.parent = p.parent; x.alsoReportsTo = (x.alsoReportsTo || []).filter(i => i !== p.id); });
           state.steps.forEach(s => s.lanes.forEach(l => { l.people = l.people.filter(i => i !== p.id); }));
           state.people = state.people.filter(x => x.id !== p.id); delete pending[p.id];
           selMember = null; markDirty(); renderEdit();
@@ -473,6 +625,7 @@
         el("p", { text: "Could not load data.json. If you opened index.html directly from disk, serve the folder instead (e.g. python3 -m http.server)." })));
       return;
     }
+    state.levels = state.levels || [{ id: 0, name: "Head" }, { id: 1, name: "Team Lead" }, { id: 2, name: "Senior / Sub Lead" }, { id: 3, name: "Member" }];
     savedStr = JSON.stringify(state);
     $("#eyebrow").textContent = state.title; document.title = state.title;
     refreshConn();
