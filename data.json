@@ -295,8 +295,27 @@
           ]
         }
       ],
-      "description": "yvguhnhu",
-      "details": []
+      "description": "",
+      "details": [
+        {
+          "text": "Vendor Searching & Evaluation",
+          "roles": [
+            "Heidi & Video Team"
+          ]
+        },
+        {
+          "text": "Shooting list",
+          "roles": [
+            "Video Team"
+          ]
+        },
+        {
+          "text": " Scripting",
+          "roles": [
+            "Content Team"
+          ]
+        }
+      ]
     },
     {
       "id": "filming",
@@ -340,42 +359,20 @@
     {
       "id": "animation",
       "name": "Animation",
-      "description": "Create animated content based on scientific information, evidence, documentation, and branding materials provided by the client, ensuring alignment with the video content and the requirements of all involved parties.\n",
+      "description": "",
       "details": [
-        {
-          "text": "Develop Branding/Concept",
-          "roles": [
-            "Graphic Designer"
-          ]
-        },
         {
           "text": "Design Animation",
           "roles": [
-            "Graphic Designer"
-          ]
-        },
-        {
-          "text": "QC Design",
-          "roles": [
-            "Senior -  Graphic Designer"
-          ]
-        },
-        {
-          "text": "Timing Animation",
-          "roles": [
-            "Motion Designer"
+            "Graphic Designer",
+            "Motion Graphic Designer"
           ]
         },
         {
           "text": "Motion Animation",
           "roles": [
+            "Motion Graphic Designer",
             "Motion Designer"
-          ]
-        },
-        {
-          "text": "QC Motion",
-          "roles": [
-            "Senior - Motion Designer"
           ]
         }
       ],
@@ -403,8 +400,7 @@
             "viet-doan"
           ]
         }
-      ],
-      "parallel": false
+      ]
     },
     {
       "id": "edit-video",
