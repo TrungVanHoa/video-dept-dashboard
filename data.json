@@ -340,20 +340,42 @@
     {
       "id": "animation",
       "name": "Animation",
-      "description": "",
+      "description": "Create animated content based on scientific information, evidence, documentation, and branding materials provided by the client, ensuring alignment with the video content and the requirements of all involved parties.\n",
       "details": [
+        {
+          "text": "Develop Branding/Concept",
+          "roles": [
+            "Graphic Designer"
+          ]
+        },
         {
           "text": "Design Animation",
           "roles": [
-            "Graphic Designer",
-            "Motion Graphic Designer"
+            "Graphic Designer"
+          ]
+        },
+        {
+          "text": "QC Design",
+          "roles": [
+            "Senior -  Graphic Designer"
+          ]
+        },
+        {
+          "text": "Timing Animation",
+          "roles": [
+            "Motion Designer"
           ]
         },
         {
           "text": "Motion Animation",
           "roles": [
-            "Motion Graphic Designer",
             "Motion Designer"
+          ]
+        },
+        {
+          "text": "QC Motion",
+          "roles": [
+            "Senior - Motion Designer"
           ]
         }
       ],
@@ -381,7 +403,8 @@
             "viet-doan"
           ]
         }
-      ]
+      ],
+      "parallel": false
     },
     {
       "id": "edit-video",
