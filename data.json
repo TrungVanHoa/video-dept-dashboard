@@ -382,7 +382,7 @@
           ]
         }
       ],
-      "parallel": true
+      "parallel": false
     },
     {
       "id": "animation",
@@ -438,7 +438,7 @@
           ]
         }
       ],
-      "parallel": true
+      "parallel": false
     },
     {
       "id": "edit-video",
