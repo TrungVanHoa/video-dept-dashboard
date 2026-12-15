@@ -340,7 +340,7 @@
       "description": "",
       "details": [
         {
-          "text": "Filming",
+          "text": "On-site Filming",
           "roles": [
             "Video Team"
           ]
@@ -391,20 +391,21 @@
         {
           "text": "Design Animation",
           "roles": [
-            "Graphic Designer",
-            "Motion Graphic Designer"
+            "Graphic Designer"
+          ]
+        },
+        {
+          "text": "QC Design",
+          "roles": [
+            "Graphic Design Lead/ Sub-lead",
+            "Content Team (and Editorial Team)"
           ]
         },
         {
           "text": "Motion Animation",
           "roles": [
-            "Motion Graphic Designer",
-            "Motion Designer"
+            "Motion Graphic Designer"
           ]
-        },
-        {
-          "text": "",
-          "roles": []
         }
       ],
       "lanes": [
