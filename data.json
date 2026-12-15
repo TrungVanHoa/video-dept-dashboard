@@ -296,7 +296,7 @@
           ]
         }
       ],
-      "description": "",
+      "description": "Plan and prepare everything before the camera rolls. In this stage we pick the production vendors, set out what needs to be filmed, and write the script, so filming starts with a clear brief, an agreed schedule and approved content.",
       "details": [
         {
           "text": "Vendor Searching & Evaluation",
@@ -337,7 +337,7 @@
           ]
         }
       ],
-      "description": "",
+      "description": "Capture all the raw footage and audio. Filming happens on location or remotely, following the approved script and shooting list, so that every planned shot is recorded at the right quality.",
       "details": [
         {
           "text": "On-site Filming",
@@ -367,7 +367,7 @@
           ]
         }
       ],
-      "description": "",
+      "description": "Turn the raw footage into a clear story. The team picks the strongest takes and arranges them to match the script, then the rough cut is reviewed and approved before any design or animation work begins.",
       "details": [
         {
           "text": "Scripting/ Content cutting",
@@ -381,20 +381,13 @@
             "Nguyen Truong"
           ]
         }
-      ],
-      "parallel": false
+      ]
     },
     {
       "id": "animation",
-      "name": "Create Animation",
-      "description": "",
+      "name": "Animation",
+      "description": "Create the visual and motion elements that support the footage, such as titles, lower thirds, infographics, transitions and animated scenes. Designs are reviewed and approved before they are animated, which avoids rework later.",
       "details": [
-        {
-          "text": "Develop Concept/Branding ",
-          "roles": [
-            "Graphic Designer"
-          ]
-        },
         {
           "text": "Design Animation",
           "roles": [
@@ -404,15 +397,8 @@
         {
           "text": "QC Design",
           "roles": [
-            "Graphic Design",
-            "Content Team",
-            "Editorial Team"
-          ]
-        },
-        {
-          "text": "Timing Animation",
-          "roles": [
-            "Motion Designer"
+            "Graphic Design Lead/ Sub-team lead",
+            "Content Team (and Editorial Team)"
           ]
         },
         {
@@ -422,10 +408,8 @@
           ]
         },
         {
-          "text": "QC Motion",
-          "roles": [
-            "Motion Designer"
-          ]
+          "text": "",
+          "roles": []
         }
       ],
       "lanes": [
@@ -453,7 +437,7 @@
           ]
         }
       ],
-      "parallel": false
+      "parallel": true
     },
     {
       "id": "edit-video",
@@ -474,14 +458,14 @@
           ]
         }
       ],
-      "description": "",
+      "description": "Put together the full first version of the video. The editor combines the approved rough cut with the animation assets, then adds music, sound design, colour grading and subtitles to produce V1 for internal review.",
       "details": [
         {
           "text": "",
           "roles": []
         }
       ],
-      "parallel": true
+      "parallel": false
     },
     {
       "id": "video-delivery",
@@ -504,8 +488,7 @@
             "Motion Sub-Team Lead",
             "Senior Editor",
             "Content Team",
-            "PM",
-            "Editorial Team"
+            "PM"
           ]
         },
         {
