@@ -437,7 +437,7 @@
           ]
         }
       ],
-      "parallel": true
+      "parallel": false
     },
     {
       "id": "edit-video",
@@ -461,11 +461,31 @@
       "description": "Put together the full first version of the video. The editor combines the approved rough cut with the animation assets, then adds music, sound design, colour grading and subtitles to produce V1 for internal review.",
       "details": [
         {
-          "text": "",
-          "roles": []
+          "text": "Check Footage ",
+          "roles": [
+            "Video Team"
+          ]
+        },
+        {
+          "text": "Sync Sound",
+          "roles": [
+            "Video Team"
+          ]
+        },
+        {
+          "text": "Color Grading",
+          "roles": [
+            "Video Team"
+          ]
+        },
+        {
+          "text": "Edit Video with animation",
+          "roles": [
+            "Video Team"
+          ]
         }
       ],
-      "parallel": false
+      "parallel": true
     },
     {
       "id": "video-delivery",
