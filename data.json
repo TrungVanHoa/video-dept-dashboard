@@ -499,7 +499,7 @@
           ]
         }
       ],
-      "description": "",
+      "description": "Review, refine and hand over the final video. V1 goes through an internal quality check across design, motion, editor, content and editorial. Feedback is built into V2, which gets a final QC before the video is exported in the required formats and delivered.",
       "details": [
         {
           "text": "QC V1 internal ",
@@ -508,7 +508,8 @@
             "Motion Sub-Team Lead",
             "Senior Editor",
             "Content Team",
-            "PM"
+            "PM",
+            "Editorial Team"
           ]
         },
         {
