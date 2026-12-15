@@ -481,7 +481,7 @@
       "description": "",
       "details": [
         {
-          "text": "QC internal ",
+          "text": "QC V1 internal ",
           "roles": [
             "Design Sub-Team Lead",
             "Motion Sub-Team Lead",
@@ -489,6 +489,26 @@
             "Content Team",
             "PM"
           ]
+        },
+        {
+          "text": "Editing V2",
+          "roles": [
+            "Video Team"
+          ]
+        },
+        {
+          "text": "QC V2 ",
+          "roles": [
+            "Design Sub-Team Lead",
+            "Motion Sub-Team Lead",
+            "Senior Editor",
+            "Content Team",
+            "PM"
+          ]
+        },
+        {
+          "text": "",
+          "roles": []
         }
       ]
     }
