@@ -2,44 +2,40 @@
   "title": "Video Production Dept",
   "teams": [
     {
-      "id": "leadership",
-      "name": "Leadership",
-      "color": "#ff8a3d"
-    },
-    {
-      "id": "editor",
-      "name": "Team Editor",
-      "color": "#f4d03f"
+      "id": "content",
+      "name": "Content Team",
+      "color": "#5fd08a"
     },
     {
       "id": "motion",
-      "name": "Team Motion & Graphic",
-      "color": "#cdf27e"
+      "name": "Motion Graphic Designer Team",
+      "color": "#ff9a3d"
     },
     {
-      "id": "content",
-      "name": "Content",
-      "color": "#8f7bff"
+      "id": "editor",
+      "name": "Video Editor Team",
+      "color": "#5aa9ff"
     },
     {
       "id": "production",
-      "name": "Production",
-      "color": "#5fd0e8"
+      "name": "Coordinator Team",
+      "color": "#9b7bff",
+      "side": true,
+      "desc": "Receives requests from outside the department and coordinates all 3 teams."
     }
   ],
   "people": [
     {
       "id": "nguyen-truong",
       "name": "Nguyen Truong",
-      "title": "Head – Video Production Dept",
-      "team": "leadership",
+      "title": "Head Dept & Lead - Video Content",
+      "team": "content",
       "parent": null,
       "skills": [],
       "photo": "",
-      "level": 0,
-      "tag": "Head",
+      "tag": "Team Lead",
       "description": "",
-      "alsoReportsTo": []
+      "section": ""
     },
     {
       "id": "dustin-ngo",
@@ -49,10 +45,9 @@
       "parent": "nguyen-truong",
       "skills": [],
       "photo": "",
-      "level": 1,
-      "tag": "Team Lead · Editor",
+      "tag": "Team Lead",
       "description": "",
-      "alsoReportsTo": []
+      "section": ""
     },
     {
       "id": "long-nguyen",
@@ -62,10 +57,9 @@
       "parent": "dustin-ngo",
       "skills": [],
       "photo": "",
-      "level": 2,
       "tag": "Senior Editor",
       "description": "",
-      "alsoReportsTo": []
+      "section": "Senior Editors"
     },
     {
       "id": "thinh-pham",
@@ -75,10 +69,9 @@
       "parent": "dustin-ngo",
       "skills": [],
       "photo": "",
-      "level": 2,
       "tag": "Senior Editor",
       "description": "",
-      "alsoReportsTo": []
+      "section": "Senior Editors"
     },
     {
       "id": "phuc-tran",
@@ -88,10 +81,9 @@
       "parent": "dustin-ngo",
       "skills": [],
       "photo": "",
-      "level": 2,
       "tag": "Senior Editor",
       "description": "",
-      "alsoReportsTo": []
+      "section": "Senior Editors"
     },
     {
       "id": "chau-phan",
@@ -101,13 +93,9 @@
       "parent": "long-nguyen",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Video Editor",
       "description": "",
-      "alsoReportsTo": [
-        "thinh-pham",
-        "phuc-tran"
-      ]
+      "section": "Video Editors"
     },
     {
       "id": "tung-mai",
@@ -117,13 +105,9 @@
       "parent": "long-nguyen",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Video Editor",
       "description": "",
-      "alsoReportsTo": [
-        "thinh-pham",
-        "phuc-tran"
-      ]
+      "section": "Video Editors"
     },
     {
       "id": "cuong-nguyen",
@@ -133,13 +117,9 @@
       "parent": "long-nguyen",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Video Editor",
       "description": "",
-      "alsoReportsTo": [
-        "thinh-pham",
-        "phuc-tran"
-      ]
+      "section": "Video Editors"
     },
     {
       "id": "khanh-bui",
@@ -149,13 +129,9 @@
       "parent": "long-nguyen",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Video Editor",
       "description": "",
-      "alsoReportsTo": [
-        "thinh-pham",
-        "phuc-tran"
-      ]
+      "section": "Video Editors"
     },
     {
       "id": "van-nguyen",
@@ -163,15 +139,11 @@
       "title": "Video Editor",
       "team": "editor",
       "parent": "long-nguyen",
-      "level": 3,
       "tag": "Video Editor",
-      "alsoReportsTo": [
-        "thinh-pham",
-        "phuc-tran"
-      ],
       "description": "",
       "skills": [],
-      "photo": ""
+      "photo": "",
+      "section": "Video Editors"
     },
     {
       "id": "trung-nguyen",
@@ -181,10 +153,9 @@
       "parent": "nguyen-truong",
       "skills": [],
       "photo": "",
-      "level": 1,
-      "tag": "Team Lead · Motion",
+      "tag": "Team Lead",
       "description": "",
-      "alsoReportsTo": []
+      "section": ""
     },
     {
       "id": "thach-pham",
@@ -194,10 +165,9 @@
       "parent": "trung-nguyen",
       "skills": [],
       "photo": "",
-      "level": 2,
       "tag": "Sub Lead · Motion",
       "description": "",
-      "alsoReportsTo": []
+      "section": "Motion"
     },
     {
       "id": "thoi-le",
@@ -207,10 +177,9 @@
       "parent": "thach-pham",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Motion Graphic",
       "description": "",
-      "alsoReportsTo": []
+      "section": "Motion"
     },
     {
       "id": "dang-nguyen",
@@ -220,10 +189,9 @@
       "parent": "thach-pham",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Motion Designer",
       "description": "",
-      "alsoReportsTo": []
+      "section": "Motion"
     },
     {
       "id": "viet-doan",
@@ -233,10 +201,9 @@
       "parent": "thach-pham",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Motion Designer",
       "description": "",
-      "alsoReportsTo": []
+      "section": "Motion"
     },
     {
       "id": "huy-vo",
@@ -246,10 +213,9 @@
       "parent": "trung-nguyen",
       "skills": [],
       "photo": "",
-      "level": 2,
       "tag": "Sub Lead · Graphic",
       "description": "",
-      "alsoReportsTo": []
+      "section": "Graphic"
     },
     {
       "id": "nguyen-ho",
@@ -259,10 +225,9 @@
       "parent": "huy-vo",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Graphic Designer",
       "description": "",
-      "alsoReportsTo": []
+      "section": "Graphic"
     },
     {
       "id": "lieu-truong",
@@ -272,10 +237,9 @@
       "parent": "huy-vo",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Graphic Designer",
       "description": "",
-      "alsoReportsTo": []
+      "section": "Graphic"
     },
     {
       "id": "abby",
@@ -285,10 +249,9 @@
       "parent": "nguyen-truong",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Content Editor",
       "description": "",
-      "alsoReportsTo": []
+      "section": ""
     },
     {
       "id": "piotr-krzewinski",
@@ -298,10 +261,9 @@
       "parent": "nguyen-truong",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Content Producer",
       "description": "",
-      "alsoReportsTo": []
+      "section": ""
     },
     {
       "id": "heidi",
@@ -311,10 +273,9 @@
       "parent": "nguyen-truong",
       "skills": [],
       "photo": "",
-      "level": 3,
       "tag": "Coordinator",
       "description": "",
-      "alsoReportsTo": []
+      "section": ""
     }
   ],
   "steps": [
@@ -333,7 +294,9 @@
             "heidi"
           ]
         }
-      ]
+      ],
+      "description": "",
+      "details": []
     },
     {
       "id": "filming",
@@ -353,7 +316,9 @@
             "khanh-bui"
           ]
         }
-      ]
+      ],
+      "description": "",
+      "details": []
     },
     {
       "id": "content-cut",
@@ -368,14 +333,33 @@
             "piotr-krzewinski"
           ]
         }
-      ]
+      ],
+      "description": "",
+      "details": []
     },
     {
-      "id": "design-animation",
-      "name": "Design Animation",
+      "id": "animation",
+      "name": "Animation",
+      "description": "",
+      "details": [
+        {
+          "text": "Design Animation",
+          "roles": [
+            "Graphic Designer",
+            "Motion Graphic Designer"
+          ]
+        },
+        {
+          "text": "Motion Animation",
+          "roles": [
+            "Motion Graphic Designer",
+            "Motion Designer"
+          ]
+        }
+      ],
       "lanes": [
         {
-          "label": "",
+          "label": "Design Animation",
           "note": "",
           "people": [
             "huy-vo",
@@ -385,15 +369,9 @@
             "thach-pham",
             "trung-nguyen"
           ]
-        }
-      ]
-    },
-    {
-      "id": "motion-animation",
-      "name": "Motion Animation",
-      "lanes": [
+        },
         {
-          "label": "",
+          "label": "Motion Animation",
           "note": "",
           "people": [
             "thoi-le",
@@ -423,7 +401,10 @@
             "khanh-bui"
           ]
         }
-      ]
+      ],
+      "description": "",
+      "details": [],
+      "parallel": true
     },
     {
       "id": "qc",
@@ -452,7 +433,9 @@
             "khanh-bui"
           ]
         }
-      ]
+      ],
+      "description": "",
+      "details": []
     },
     {
       "id": "video-delivery",
@@ -465,25 +448,9 @@
             "heidi"
           ]
         }
-      ]
-    }
-  ],
-  "levels": [
-    {
-      "id": 0,
-      "name": "Head"
-    },
-    {
-      "id": 1,
-      "name": "Team Lead"
-    },
-    {
-      "id": 2,
-      "name": "Senior / Sub Lead"
-    },
-    {
-      "id": 3,
-      "name": "Member"
+      ],
+      "description": "",
+      "details": []
     }
   ]
 }

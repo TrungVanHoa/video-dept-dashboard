@@ -16,6 +16,10 @@
     kids.flat(Infinity).forEach(c => c != null && c !== false && e.append(c));
     return e;
   }
+  const btnSaveEl = el("button", { class: "btn primary", id: "btnSave", text: "Save to GitHub" });
+  const btnDiscardEl = el("button", { class: "btn ghost", id: "btnDiscard", text: "Discard" });
+  const saveBarEl = el("div", { class: "save-bar", hidden: true },
+    el("span", { class: "pill-warn", text: "● Unsaved changes" }), btnDiscardEl, btnSaveEl);
   const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -42,11 +46,22 @@
     return acc;
   }
 
+  // stages marked `parallel` run alongside the previous stage and share its number (4A, 4B…)
+  function stageGroups() {
+    const g = [];
+    state.steps.forEach(s => { if (s.parallel && g.length) g[g.length - 1].push(s); else g.push([s]); });
+    return g;
+  }
+  function stageNo(s) {
+    const g = stageGroups(), gi = g.findIndex(x => x.includes(s));
+    if (gi < 0) return "";
+    return g[gi].length > 1 ? `${gi + 1}${String.fromCharCode(65 + g[gi].indexOf(s))}` : String(gi + 1);
+  }
   function processesOf(id) {
     const out = [];
-    state.steps.forEach((s, i) => {
+    state.steps.forEach(s => {
       const lanes = s.lanes.filter(l => l.people.includes(id));
-      if (lanes.length) out.push({ step: s, n: i + 1, labels: lanes.map(l => l.label).filter(Boolean) });
+      if (lanes.length) out.push({ step: s, n: stageNo(s), labels: lanes.map(l => l.label).filter(Boolean) });
     });
     return out;
   }
@@ -124,7 +139,7 @@
       toast("Add your GitHub token first (GitHub tab).", true);
       return false;
     }
-    const btn = $("#btnSave"); btn.disabled = true; btn.textContent = "Saving…";
+    const btn = btnSaveEl; btn.disabled = true; btn.textContent = "Saving…";
     try {
       for (const id of Object.keys(pending)) {
         const path = `photos/${id}-${Date.now().toString(36)}.jpg`;
@@ -147,7 +162,8 @@
 
   function markDirty() {
     const dirty = JSON.stringify(state) !== savedStr || Object.keys(pending).length > 0;
-    $("#saveBar").hidden = !dirty;
+    saveBarEl.hidden = !dirty;
+    const eb = document.querySelector('.rbtn[data-view="edit"]'); if (eb) eb.classList.toggle("dirty", dirty);
     return dirty;
   }
   window.addEventListener("beforeunload", e => { if (state && markDirty()) { e.preventDefault(); e.returnValue = ""; } });
@@ -174,87 +190,18 @@
     return b;
   }
 
-  // ============================================================ ORG CHART (stage: wheel = zoom, drag = pan)
-  const OL = { SLOT: 164, SLOT_M: 204, GAP: 50, LV: 250, CARD: 115, ORIG: 134, GPAD: 56 };
+  // ============================================================ ORG CHART (team panels; wheel = zoom, drag = pan)
+  const G = { PW: 360, PG: 64, HW: 640, HH: 190, VG: 90 };
   const vp = { k: 1, x: 0, y: 0, ready: false };
   let drag = null, moved = false, stageEl = null, worldEl = null, zvalEl = null, worldW = 0, worldH = 0;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  // A person with 2+ managers (parent + alsoReportsTo) that all share the same boss belongs to a "shared group".
-  function groupOf(m) {
-    const ids = [...new Set([m.parent, ...(m.alsoReportsTo || [])])].filter(id => id && person(id));
-    if (ids.length < 2) return null;
-    const ps = ids.map(id => person(id).parent);
-    if (!ps.every(x => x === ps[0])) return null;
-    return { key: [...ids].sort().join("|"), ids, parent: ps[0] };
-  }
-
-  function buildUnit(p) {
-    const kids = children(p.id).filter(c => !groupOf(c));
-    const groups = new Map();
-    state.people.forEach(m => {
-      const g = groupOf(m);
-      if (g && g.parent === p.id) {
-        if (!groups.has(g.key)) groups.set(g.key, { ids: g.ids, members: [] });
-        groups.get(g.key).members.push(m);
-      }
-    });
-    const units = [], done = new Set();
-    kids.forEach(k => {
-      if (done.has(k.id)) return;
-      const g = [...groups.values()].find(x => x.ids.includes(k.id));
-      if (g) {
-        const managers = kids.filter(c => g.ids.includes(c.id) && !done.has(c.id));
-        groups.delete([...groups.entries()].find(([, v]) => v === g)[0]);
-        managers.forEach(c => done.add(c.id));
-        units.push({ shared: true, managers, members: g.members });
-      } else units.push(buildUnit(k));
-    });
-    return { p, kids: units };
-  }
-
-  function layoutOrg() {
-    const nodes = [], edges = [], groups = [];
-    let maxY = 0;
-    const add = (p, cx, y) => { nodes.push({ p, cx, y }); maxY = Math.max(maxY, y + OL.CARD + 30); };
-    const edge = (x1, y1, x2, y2) => edges.push([x1, y1, x2, y2]);
-
-    const measure = u => {
-      if (u.shared) {
-        u.gw = u.members.length * OL.SLOT + OL.GPAD;
-        u.w = Math.max(OL.SLOT, u.managers.length * OL.SLOT_M, u.gw);
-      } else {
-        u.kw = u.kids.reduce((a, k) => a + measure(k), 0) + OL.GAP * Math.max(0, u.kids.length - 1);
-        u.w = Math.max(OL.SLOT, u.kw);
-      }
-      return u.w;
-    };
-    // returns the x positions the parent should connect to
-    const place = (u, x0, d) => {
-      const y = d * OL.LV;
-      if (u.shared) {
-        const cx = x0 + u.w / 2, m = u.managers.length, gy = y + OL.LV;
-        const mx = u.managers.map((p, i) => cx + (i - (m - 1) / 2) * OL.SLOT_M);
-        u.managers.forEach((p, i) => { add(p, mx[i], y); edge(mx[i], y + OL.ORIG, cx, gy - 34); });
-        groups.push({ x: cx - u.gw / 2, y: gy - 34, w: u.gw, h: OL.CARD + 34 + 40 });
-        u.members.forEach((p, i) => add(p, cx + (i - (u.members.length - 1) / 2) * OL.SLOT, gy));
-        maxY = Math.max(maxY, gy + OL.CARD + 60);
-        return mx;
-      }
-      let x = x0 + (u.w - u.kw) / 2;
-      const anchors = [];
-      u.kids.forEach(k => { anchors.push(...place(k, x, d + 1)); x += k.w + OL.GAP; });
-      const cx = anchors.length ? (anchors[0] + anchors[anchors.length - 1]) / 2 : x0 + u.w / 2;
-      add(u.p, cx, y);
-      anchors.forEach(a => edge(cx, y + OL.ORIG, a, y + OL.LV));
-      return [cx];
-    };
-
-    const ids = new Set(state.people.map(p => p.id));
-    const roots = state.people.filter(p => (!p.parent || !ids.has(p.parent)) && !groupOf(p)).map(buildUnit);
-    let x = 0;
-    roots.forEach(u => { measure(u); place(u, x, 0); x += u.w + OL.GAP; });
-    return { nodes, edges, groups, W: Math.max(0, x - OL.GAP), H: maxY + 10 };
+  function badgeOf(p) {
+    const t = p.title || "";
+    if (/sub\s+(team\s+)?lead/i.test(t)) return "Sub Lead";
+    if (/\blead\b|\bhead\b/i.test(t)) return "Lead";
+    if (/^senior\b/i.test(t)) return "Senior";
+    return "";
   }
 
   function elbow(x1, y1, x2, y2) {
@@ -267,11 +214,14 @@
     if (!worldEl) return;
     worldEl.style.transform = `translate(${vp.x}px,${vp.y}px) scale(${vp.k})`;
     zvalEl.textContent = Math.round(vp.k * 100) + "%";
+    const s = 26 * vp.k;   // dot grid follows pan + zoom
+    stageEl.style.backgroundSize = `${s}px ${s}px`;
+    stageEl.style.backgroundPosition = `${vp.x}px ${vp.y}px`;
   }
   function fitVp() {
     const r = stageEl.getBoundingClientRect();
-    if (!r.width) return;
-    vp.k = clamp(Math.min((r.width - 120) / worldW, (r.height - 250) / worldH), 0.2, 1.1);
+    if (!r.width || !worldW) return;
+    vp.k = clamp(Math.min((r.width - 80) / worldW, (r.height - 110) / worldH), 0.2, 1.1);
     vp.x = (r.width - worldW * vp.k) / 2; vp.y = (r.height - worldH * vp.k) / 2 - 6;
     vp.ready = true; applyVp();
   }
@@ -288,53 +238,94 @@
   window.addEventListener("pointerup", () => { drag = null; if (stageEl) stageEl.classList.remove("grabbing"); });
   window.addEventListener("resize", () => { if (view === "org" && stageEl && !vp.userMoved) fitVp(); });
 
-  function orgCard(p, cx, y) {
-    const lv = p.level == null ? 3 : p.level;
-    const ph = el("div", { class: "photo" });
-    const ini = () => { ph.textContent = initials(p.name); };
-    if (photoOf(p)) {
-      const img = el("img", { src: photoOf(p), alt: p.name, loading: "lazy", draggable: "false" });
-      img.onerror = () => { img.remove(); ini(); };
-      ph.append(img);
-    } else ini();
-    const c = el("button", { class: "card lv" + lv, "data-id": p.id, title: `${p.name} — ${p.title}`, "aria-label": `Open profile: ${p.name}` },
-      ph, el("span", { class: "tag", text: p.tag || p.title }), el("span", { class: "pill", text: p.name }));
-    c.style.left = cx + "px"; c.style.top = y + "px";
-    return c;
+  function memberRow(p) {
+    const badge = badgeOf(p);
+    return el("button", { class: "prow", "data-id": p.id, title: `${p.name} — ${p.title}`, "aria-label": `Open profile: ${p.name}` },
+      avatar(p, 34),
+      el("span", { class: "t" }, el("b", { text: p.name }), el("small", { text: p.tag || p.title })),
+      badge ? el("span", { class: "badge", text: badge }) : null);
+  }
+
+  function teamPanel({ t, mem }) {
+    const secs = new Map();
+    mem.forEach(p => { const s = (p.section || "").trim(); if (!secs.has(s)) secs.set(s, []); secs.get(s).push(p); });
+    const order = [...secs.keys()].sort((a, b) => (a === "" ? -1 : b === "" ? 1 : 0));   // unsectioned (leads) first
+    const body = [];
+    order.forEach(s => {
+      if (s) body.push(el("div", { class: "psec", text: s }));
+      secs.get(s).forEach(p => body.push(memberRow(p)));
+    });
+    const e = el("section", { class: "tpanel", "data-team": t.id },
+      el("div", { class: "phead" }, el("i"), t.name, mem.length > 1 ? el("span", { text: ` (${mem.length} people)` }) : null),
+      (t.desc || "").trim() ? el("p", { class: "pdesc", text: t.desc.trim() }) : null,
+      body);
+    e.style.setProperty("--c", t.color || "#8f7bff");
+    return e;
   }
 
   function renderOrg() {
     const root = $("#view-org");
-    const lay = layoutOrg();
-    worldW = lay.W; worldH = lay.H;
+    const ids = new Set(state.people.map(p => p.id));
+    const head = state.people.find(p => !p.parent || !ids.has(p.parent)) || state.people[0];
+    if (!head) { root.replaceChildren(el("p", { class: "help", style: "padding:30px", text: "No members yet. Add people in the Edit tab." })); return; }
 
-    const world = el("div", { class: "world" });
+    const groups = state.teams.map(t => ({ t, mem: state.people.filter(p => p.team === t.id) })).filter(g => g.mem.length);
+    // "hub" teams (Coordinator) sit between the department head and the other teams
+    const main = groups.filter(g => !g.t.side), hub = groups.filter(g => g.t.side);
+    const n = main.length;
+    const mainW = n ? n * G.PW + (n - 1) * G.PG : G.PW;
+    const contentW = Math.max(mainW, G.HW);
+    const x0 = (contentW - mainW) / 2, hx = (contentW - G.HW) / 2, cx = contentW / 2;
+
+    const hcard = el("button", { class: "hcard", "data-id": head.id, "aria-label": `Open profile: ${head.name}`, title: `${head.name} — ${head.title}` },
+      el("h2", { text: state.title }), el("b", { text: head.name }), el("span", { text: head.title }));
+    hcard.style.cssText = `left:${hx}px;top:0;width:${G.HW}px;height:${G.HH}px`;
+
+    const mainEls = main.map((g, i) => { const e = teamPanel(g); e.style.left = x0 + i * (G.PW + G.PG) + "px"; return e; });
+    const hubEls = hub.map(g => { const e = teamPanel(g); e.style.left = cx - G.PW / 2 + "px"; return e; });
+
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("class", "edges"); svg.setAttribute("width", lay.W); svg.setAttribute("height", lay.H);
-    svg.innerHTML = lay.edges.map(e => `<path d="${elbow(...e)}"/>`).join("");
-    world.append(svg);
-    lay.groups.forEach(g => world.append(el("div", { class: "group", style: `left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px` })));
-    lay.nodes.forEach(n => world.append(orgCard(n.p, n.cx, n.y)));
+    svg.setAttribute("class", "edges");
+    const world = el("div", { class: "world" }, svg, hcard, hubEls, mainEls);
+
+    // panels have content-driven heights, so stack the rows after layout and size the world
+    const place = () => {
+      const gap = 40;
+      let y = G.HH + G.VG;
+      const hubTop = y;
+      hubEls.forEach(e => { e.style.top = y + "px"; y += e.offsetHeight + gap; });
+      const hubBottom = hubEls.length ? y - gap : G.HH;
+      const mainTop = hubEls.length ? hubBottom + G.VG : G.HH + G.VG;
+      mainEls.forEach(e => { e.style.top = mainTop + "px"; });
+      const ph = mainEls.reduce((a, e) => Math.max(a, e.offsetHeight), 0);
+      worldW = contentW; worldH = mainTop + ph + 10;
+      const d = [];
+      if (hubEls.length) {
+        d.push(`<path d="M${cx} ${G.HH}V${hubTop - 3}" marker-end="url(#ah)"/>`);
+        // hub column: arrow between stacked hub panels
+        let yy = hubTop;
+        hubEls.forEach((e, i) => { yy += e.offsetHeight; if (i < hubEls.length - 1) { d.push(`<path d="M${cx} ${yy}V${yy + gap - 3}" marker-end="url(#ah)"/>`); yy += gap; } });
+      }
+      const fromY = hubEls.length ? hubBottom : G.HH;
+      mainEls.forEach((_, i) => d.push(`<path d="${elbow(cx, fromY, x0 + i * (G.PG + G.PW) + G.PW / 2, mainTop - 3)}" marker-end="url(#ah)"/>`));
+      svg.setAttribute("width", worldW); svg.setAttribute("height", worldH);
+      svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1.5 1.5L8 5L1.5 8.5" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>${d.join("")}`;
+    };
+
     world.addEventListener("click", e => {
-      const c = e.target.closest(".card");
+      const c = e.target.closest(".prow, .hcard");
       if (c && !moved) openPerson(c.dataset.id);
     });
 
     const zval = el("span", { text: "100%" });
     const stage = el("div", { class: "stage" },
       world,
-      el("div", { class: "otitle" }, el("i", { text: state.title }), el("b", { text: "Organization Chart" })),
-      el("div", { class: "olegend" }, (state.levels || []).map(l => el("span", { class: "lv" + l.id }, el("i"), l.name))),
       el("div", { class: "ohint", text: "Scroll to zoom · Drag to move" }),
-      el("div", { class: "obrand" },
-        el("span", { class: "logo-mark" }),
-        el("b", { text: state.title.toUpperCase() })),
       el("div", { class: "ctrl" },
         el("button", { title: "Zoom out", text: "−", onclick: () => { const r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, vp.k / 1.25); } }),
         zval,
         el("button", { title: "Zoom in", text: "+", onclick: () => { const r = stage.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, vp.k * 1.25); } }),
         el("button", { class: "wide", title: "Fit to screen", text: "Fit", onclick: () => { vp.userMoved = false; fitVp(); } })));
-    stage.querySelector(".logo-mark").innerHTML = '<svg viewBox="0 0 32 32" width="34" height="34" fill="currentColor"><circle cx="16" cy="7" r="5.5"/><circle cx="16" cy="25" r="5.5"/><circle cx="7" cy="16" r="5.5"/><circle cx="25" cy="16" r="5.5"/></svg>';
 
     stage.addEventListener("wheel", e => {
       e.preventDefault();
@@ -349,23 +340,60 @@
 
     root.replaceChildren(stage);
     stageEl = stage; worldEl = world; zvalEl = zval;
+    place();
     if (vp.ready) applyVp(); else fitVp();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+      if (stageEl !== stage) return;
+      place(); if (!vp.userMoved) fitVp();
+    });
   }
 
   // ============================================================ WORKFLOW
+  const openSteps = new Set();   // stages whose "Personnel involved" list is expanded
+  function stageFrame(s, par) {
+    const uniq = new Set(s.lanes.flatMap(l => l.people).filter(id => person(id)));
+    const lanes = s.lanes.map(l => el("div", { class: "lane" },
+      l.label || l.note ? el("div", { class: "lane-head" },
+        l.label ? el("span", { class: "lane-label", text: l.label }) : null,
+        l.note ? el("span", { class: "lane-note", text: l.note }) : null) : null,
+      el("div", { class: "chips" }, l.people.map(person).filter(Boolean).map(chip))));
+    const rows = s.details || [];
+    const stl = rows.length
+      ? el("div", { class: "stl" },
+          el("div", { class: "fh", text: "Steps" }), el("div", { class: "fh dim", text: "Roles" }),
+          rows.flatMap(d => [el("div", { class: "st", text: d.text }),
+            el("div", { class: "rl" }, (d.roles || []).length ? d.roles.map(r => el("span", { class: "role", text: r })) : el("span", { class: "none", text: "—" }))]))
+      : el("div", { class: "fsteps-empty" }, el("div", { class: "fh", text: "Steps" }), el("p", { class: "empty", text: "No steps added yet" }));
+    const frame = el("div", { class: "frame" + (openSteps.has(s.id) ? " open" : "") });
+    const btn = el("button", { class: "pbtn", "aria-expanded": openSteps.has(s.id) ? "true" : "false", onclick: () => {
+      const on = frame.classList.toggle("open");
+      on ? openSteps.add(s.id) : openSteps.delete(s.id);
+      btn.setAttribute("aria-expanded", on ? "true" : "false");
+    } }, `Personnel involved (${uniq.size})`, el("i", { class: "caret" }));
+    frame.append(
+      el("div", { class: "ftop" }, el("div", { class: "fdesc" },
+        el("div", { class: "fh", text: "Description:" }),
+        s.description ? el("p", { class: "ftext", text: s.description }) : el("p", { class: "empty", text: "To be updated" })),
+        par ? null : btn),
+      stl, ...(par ? [btn] : []),
+      el("div", { class: "fpeople" }, lanes));
+    return frame;
+  }
+
   function renderFlow() {
-    const wrap = el("div", { class: "glass flow" });
-    state.steps.forEach((s, i) => {
-      const lanes = s.lanes.map(l => el("div", { class: "lane" },
-        l.label || l.note ? el("div", { class: "lane-head" },
-          l.label ? el("span", { class: "lane-label", text: l.label }) : null,
-          l.note ? el("span", { class: "lane-note", text: l.note }) : null) : null,
-        el("div", { class: "chips" }, l.people.map(person).filter(Boolean).map(chip))));
-      wrap.append(el("div", { class: "fstep" + (i === 0 ? " first" : ""), id: "step-" + s.id },
-        el("div", { class: "rcol" }, el("span", { class: "arrow" }), el("span", { class: "num", text: i + 1 })),
-        el("div", { class: "fcell" },
-          el("div", { class: "frame" }, lanes),
-          el("div", { class: "slabel", text: s.name }))));
+    const wrap = el("div", { class: "flow" });
+    const groups = stageGroups();
+    groups.forEach((g, gi) => {
+      const label = (s, tag) => el("div", { class: "slabel" + (tag ? " top" : "") },
+        tag ? el("small", { text: stageNo(s) }) : null, s.name);
+      const cell = g.length === 1
+        ? el("div", { class: "fcell" }, stageFrame(g[0], false), label(g[0], false))
+        : el("div", { class: "fcell" }, el("div", { class: "pwrap" },
+            el("span", { class: "ptag", text: "⇉ Runs in parallel · " + g.map(stageNo).join(" + ") }),
+            el("div", { class: "pgrid", style: `--n:${g.length}` },
+              g.map(s => el("div", { class: "pcol", id: "step-" + s.id }, label(s, true), stageFrame(s, true))))));
+      wrap.append(el("div", { class: "fstep" + (gi === 0 ? " first" : "") + (g.length > 1 ? " par" : ""), id: g.length === 1 ? "step-" + g[0].id : null },
+        el("div", { class: "rcol" }, el("span", { class: "arrow" }), el("span", { class: "link" }), el("span", { class: "num", text: gi + 1 })), cell));
     });
     wrap.append(el("div", { class: "fstep end" },
       el("div", { class: "rcol" }, el("span", { class: "arrow" }), el("span", { class: "num", text: "✓" })),
@@ -415,14 +443,28 @@
   // ============================================================ EDIT
   function renderEdit() {
     const root = $("#view-edit");
-    const tabs = el("div", { class: "tabs" }, [["members", "Members"], ["workflow", "Workflow"], ["github", "GitHub"]].map(([k, n]) =>
+    const tabs = el("div", { class: "tabs" }, [["members", "Members"], ["teams", "Teams"], ["workflow", "Workflow"], ["github", "GitHub"]].map(([k, n]) =>
       el("button", { class: editTab === k ? "active" : "", text: n, onclick: () => { editTab = k; renderEdit(); } })));
-    const body = editTab === "members" ? editMembers() : editTab === "workflow" ? editWorkflow() : editGithub();
-    root.replaceChildren(tabs, body);
+    const body = editTab === "members" ? editMembers() : editTab === "teams" ? editTeams() : editTab === "workflow" ? editWorkflow() : editGithub();
+    root.replaceChildren(el("div", { class: "edit-head" }, tabs, saveBarEl), body);
   }
 
   const peopleOptions = (excl = new Set(), sel) => state.people.filter(p => !excl.has(p.id))
     .map(p => el("option", { value: p.id, text: p.name, selected: p.id === sel }));
+
+  // ---- teams
+  function editTeams() {
+    const wrap = el("div", { class: "steps-ed" });
+    state.teams.forEach(t => {
+      const n = state.people.filter(p => p.team === t.id).length;
+      wrap.append(el("div", { class: "glass sedit" }, el("div", { class: "form" },
+        el("div", {}, el("label", { text: `Team name (${n} ${n === 1 ? "person" : "people"})` }),
+          el("input", { type: "text", value: t.name, oninput: e => { t.name = e.target.value; markDirty(); } })),
+        el("div", {}, el("label", { text: "Description (shown in the team box; leave empty to hide)" }),
+          el("textarea", { placeholder: "What this team does…", value: t.desc || "", oninput: e => { t.desc = e.target.value; markDirty(); } })))));
+    });
+    return wrap;
+  }
 
   // ---- members
   function editMembers() {
@@ -438,7 +480,7 @@
     const left = el("div", { class: "glass panel" },
       el("button", { class: "btn primary", text: "+ Add member", onclick: () => {
         let id = "new-member", n = 1; while (person(id)) id = `new-member-${++n}`;
-        state.people.push({ id, name: "New member", title: "Position", team: state.teams[0].id, parent: state.people[0] ? state.people[0].id : null, level: 3, tag: "", alsoReportsTo: [], description: "", skills: [], photo: "" });
+        state.people.push({ id, name: "New member", title: "Position", team: state.teams[0].id, parent: state.people[0] ? state.people[0].id : null, tag: "", section: "", description: "", skills: [], photo: "" });
         selMember = id; markDirty(); renderEdit();
       } }), list);
 
@@ -473,18 +515,11 @@
         el("div", {}, el("label", { text: "Team" }), teamSel),
         el("div", {}, el("label", { text: "Reports to" }), parentSel)),
       el("div", { class: "row2" },
-        el("div", {}, el("label", { text: "Level (card colour)" }),
-          el("select", { onchange: e => upd("level", +e.target.value) },
-            (state.levels || []).map(l => el("option", { value: l.id, text: l.name, selected: (p.level == null ? 3 : p.level) === l.id })))),
-        el("div", {}, el("label", { text: "Chart tag (short label)" }),
-          el("input", { type: "text", value: p.tag || "", placeholder: "e.g. Senior Editor", oninput: e => upd("tag", e.target.value) }))),
-      el("div", {}, el("label", { text: "Also reports to (shared management)" }),
-        el("div", { class: "sel-chips" }, (p.alsoReportsTo || []).map(person).filter(Boolean).map(m =>
-          el("span", { class: "xchip" }, m.name, el("button", { title: "Remove", text: "×", onclick: () => { p.alsoReportsTo = p.alsoReportsTo.filter(i => i !== m.id); markDirty(); renderEdit(); } })))),
-        el("select", { style: "margin-top:8px", onchange: e => { if (e.target.value) { p.alsoReportsTo = [...(p.alsoReportsTo || []), e.target.value]; markDirty(); renderEdit(); } } },
-          el("option", { value: "", text: "+ Add another manager…" }),
-          peopleOptions(new Set([p.id, p.parent, ...(p.alsoReportsTo || []), ...descendants(p.id)]))),
-        el("p", { class: "help", text: "Managers must share the same boss. People with 2+ managers are drawn together in one shared box under them." })),
+        el("div", {}, el("label", { text: "Role label (shown in chart)" }),
+          el("input", { type: "text", value: p.tag || "", placeholder: "e.g. Senior Editor", oninput: e => upd("tag", e.target.value) })),
+        el("div", {}, el("label", { text: "Group in panel (optional)" }),
+          el("input", { type: "text", value: p.section || "", placeholder: "e.g. Senior Editors", oninput: e => upd("section", e.target.value) }))),
+      el("p", { class: "help", text: "People are listed inside their team's panel. Members with the same group name sit under one heading; members with no group are listed first." }),
       el("div", {}, el("label", { text: "Description" }),
         el("textarea", { placeholder: "Short intro: role, responsibilities, focus…", value: p.description || "",
           oninput: e => upd("description", e.target.value) })),
@@ -494,7 +529,7 @@
       el("div", { class: "actions" },
         el("button", { class: "btn danger", text: "Delete member", onclick: () => {
           if (!confirm(`Delete ${p.name}? Their direct reports move up one level and they are removed from all workflow steps.`)) return;
-          state.people.forEach(x => { if (x.parent === p.id) x.parent = p.parent; x.alsoReportsTo = (x.alsoReportsTo || []).filter(i => i !== p.id); });
+          state.people.forEach(x => { if (x.parent === p.id) x.parent = p.parent; });
           state.steps.forEach(s => s.lanes.forEach(l => { l.people = l.people.filter(i => i !== p.id); }));
           state.people = state.people.filter(x => x.id !== p.id); delete pending[p.id];
           selMember = null; markDirty(); renderEdit();
@@ -530,6 +565,22 @@
           el("button", { class: "btn sm", text: "↓", title: "Move down", onclick: () => move(i, 1) }),
           el("button", { class: "btn sm danger", text: "Delete", onclick: () => { if (confirm(`Delete step "${s.name}"?`)) { state.steps.splice(i, 1); redo(); } } })));
 
+      if (i > 0) card.append(el("label", { class: "chk" },
+        el("input", { type: "checkbox", checked: !!s.parallel, onchange: e => { s.parallel = e.target.checked; redo(); } }),
+        " Runs in parallel with the previous stage"));
+      card.append(el("div", { class: "form", style: "margin-bottom:10px" },
+        el("div", {}, el("label", { text: "Description" }),
+          el("textarea", { placeholder: "What happens in this stage…", value: s.description || "", oninput: e => { s.description = e.target.value; markDirty(); } })),
+        el("div", {}, el("label", { text: "Steps & roles (each step has its own roles, comma separated)" }),
+          el("div", { class: "stedit" }, (s.details || []).map((d, di) => el("div", { class: "strow" },
+            el("input", { type: "text", value: d.text, placeholder: "Step", oninput: e => { d.text = e.target.value; markDirty(); } }),
+            el("input", { type: "text", value: (d.roles || []).join(", "), placeholder: "Roles, e.g. Editor, Content",
+              oninput: e => { d.roles = e.target.value.split(",").map(x => x.trim()).filter(Boolean); markDirty(); } }),
+            el("button", { class: "btn sm", text: "↑", title: "Move up", onclick: () => { if (di) { [s.details[di - 1], s.details[di]] = [s.details[di], s.details[di - 1]]; redo(); } } }),
+            el("button", { class: "btn sm danger", text: "×", title: "Remove step", onclick: () => { s.details.splice(di, 1); redo(); } })))),
+          el("div", { style: "margin-top:8px" }, el("button", { class: "btn sm", text: "+ Add step", onclick: () => { (s.details = s.details || []).push({ text: "", roles: [] }); redo(); } })))));
+      card.append(el("div", { class: "fl", text: "Personnel involved" }));
+
       s.lanes.forEach((l, li) => {
         const add = el("select", { onchange: e => { if (e.target.value) { l.people.push(e.target.value); redo(); } } },
           el("option", { value: "", text: "+ Add person…" }), peopleOptions(new Set(l.people)));
@@ -551,7 +602,7 @@
     });
     wrap.append(el("div", {}, el("button", { class: "btn primary", text: "+ Add step", onclick: () => {
       let id = "new-step", n = 1; while (state.steps.some(s => s.id === id)) id = `new-step-${++n}`;
-      state.steps.push({ id, name: "New step", lanes: [{ label: "", note: "", people: [] }] }); redo();
+      state.steps.push({ id, name: "New step", description: "", details: [], parallel: false, lanes: [{ label: "", note: "", people: [] }] }); redo();
     } })));
     return wrap;
   }
@@ -602,14 +653,13 @@
     view = v;
     document.querySelectorAll(".rbtn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
     document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
-    $("#pageTitle").textContent = TITLES[v];
     if (v === "org") renderOrg(); else if (v === "flow") renderFlow(); else renderEdit();
     history.replaceState(null, "", "#" + v);
     window.scrollTo({ top: 0 });
   }
   document.querySelectorAll(".rbtn").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
-  $("#btnSave").addEventListener("click", save);
-  $("#btnDiscard").addEventListener("click", () => {
+  btnSaveEl.addEventListener("click", save);
+  btnDiscardEl.addEventListener("click", () => {
     if (!confirm("Discard all unsaved changes?")) return;
     state = JSON.parse(savedStr); pending = {}; markDirty(); setView(view);
   });
@@ -625,9 +675,9 @@
         el("p", { text: "Could not load data.json. If you opened index.html directly from disk, serve the folder instead (e.g. python3 -m http.server)." })));
       return;
     }
-    state.levels = state.levels || [{ id: 0, name: "Head" }, { id: 1, name: "Team Lead" }, { id: 2, name: "Senior / Sub Lead" }, { id: 3, name: "Member" }];
+    state.steps.forEach(s => { s.details = (s.details || []).map(d => typeof d === "string" ? { text: d, roles: [] } : { text: d.text || "", roles: d.roles || [] }); delete s.roles; });
     savedStr = JSON.stringify(state);
-    $("#eyebrow").textContent = state.title; document.title = state.title;
+    document.title = state.title;
     refreshConn();
     const h = location.hash.slice(1);
     setView(TITLES[h] ? h : "org");
