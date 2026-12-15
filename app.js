@@ -103,6 +103,7 @@
     try {
       r = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${path}`, {
         ...opts,
+        cache: "no-store",
         headers: {
           Accept: "application/vnd.github+json",
           Authorization: `Bearer ${c.token}`,
@@ -123,13 +124,21 @@
 
   async function putFile(path, content64, message) {
     const c = cfg();
-    let sha;
-    try { sha = (await gh(`/contents/${path}?ref=${encodeURIComponent(c.branch)}`)).sha; }
-    catch (e) { if (e.status !== 404) throw e; }
-    return gh(`/contents/${path}`, {
-      method: "PUT",
-      body: JSON.stringify({ message, content: content64, branch: c.branch, ...(sha ? { sha } : {}) })
-    });
+    // Always read the newest sha (bypass the browser/CDN cache), and retry if GitHub says the file just changed.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let sha;
+      try { sha = (await gh(`/contents/${path}?ref=${encodeURIComponent(c.branch)}&_=${Date.now()}`)).sha; }
+      catch (e) { if (e.status !== 404) throw e; }
+      try {
+        return await gh(`/contents/${path}`, {
+          method: "PUT",
+          body: JSON.stringify({ message, content: content64, branch: c.branch, ...(sha ? { sha } : {}) })
+        });
+      } catch (e) {
+        if (e.status !== 409 || attempt === 2) throw e;
+        await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+      }
+    }
   }
 
   async function save() {
