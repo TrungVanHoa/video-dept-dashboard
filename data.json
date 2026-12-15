@@ -385,7 +385,7 @@
     },
     {
       "id": "animation",
-      "name": "Animation",
+      "name": "Create Animation",
       "description": "",
       "details": [
         {
@@ -436,7 +436,8 @@
             "viet-doan"
           ]
         }
-      ]
+      ],
+      "parallel": true
     },
     {
       "id": "edit-video",
@@ -464,7 +465,7 @@
           "roles": []
         }
       ],
-      "parallel": false
+      "parallel": true
     },
     {
       "id": "video-delivery",
