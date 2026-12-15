@@ -32,7 +32,7 @@
       "team": "content",
       "parent": null,
       "skills": [],
-      "photo": "",
+      "photo": "photos/nguyen-truong-mxojpttu.jpg",
       "tag": "Team Lead",
       "description": "",
       "section": ""
@@ -44,7 +44,7 @@
       "team": "editor",
       "parent": "nguyen-truong",
       "skills": [],
-      "photo": "",
+      "photo": "photos/dustin-ngo-mxojpvye.jpg",
       "tag": "Team Lead",
       "description": "",
       "section": ""
@@ -56,7 +56,7 @@
       "team": "editor",
       "parent": "dustin-ngo",
       "skills": [],
-      "photo": "",
+      "photo": "photos/long-nguyen-mxojpy9f.jpg",
       "tag": "Senior Editor",
       "description": "",
       "section": "Senior Editors"
@@ -68,7 +68,7 @@
       "team": "editor",
       "parent": "dustin-ngo",
       "skills": [],
-      "photo": "",
+      "photo": "photos/thinh-pham-mxojq09v.jpg",
       "tag": "Senior Editor",
       "description": "",
       "section": "Senior Editors"
@@ -80,7 +80,7 @@
       "team": "editor",
       "parent": "dustin-ngo",
       "skills": [],
-      "photo": "",
+      "photo": "photos/phuc-tran-mxojq2js.jpg",
       "tag": "Senior Editor",
       "description": "",
       "section": "Senior Editors"
@@ -92,7 +92,7 @@
       "team": "editor",
       "parent": "long-nguyen",
       "skills": [],
-      "photo": "",
+      "photo": "photos/chau-phan-mxojq4io.jpg",
       "tag": "Video Editor",
       "description": "",
       "section": "Video Editors"
@@ -104,7 +104,7 @@
       "team": "editor",
       "parent": "long-nguyen",
       "skills": [],
-      "photo": "",
+      "photo": "photos/tung-mai-mxojq6bg.jpg",
       "tag": "Video Editor",
       "description": "",
       "section": "Video Editors"
@@ -116,7 +116,7 @@
       "team": "editor",
       "parent": "long-nguyen",
       "skills": [],
-      "photo": "",
+      "photo": "photos/cuong-nguyen-mxojqts5.jpg",
       "tag": "Video Editor",
       "description": "",
       "section": "Video Editors"
@@ -128,7 +128,7 @@
       "team": "editor",
       "parent": "long-nguyen",
       "skills": [],
-      "photo": "",
+      "photo": "photos/khanh-bui-mxojqrsl.jpg",
       "tag": "Video Editor",
       "description": "",
       "section": "Video Editors"
@@ -142,7 +142,7 @@
       "tag": "Video Editor",
       "description": "",
       "skills": [],
-      "photo": "",
+      "photo": "photos/van-nguyen-mxojq8e8.jpg",
       "section": "Video Editors"
     },
     {
@@ -152,7 +152,7 @@
       "team": "motion",
       "parent": "nguyen-truong",
       "skills": [],
-      "photo": "",
+      "photo": "photos/trung-nguyen-mxojqa7q.jpg",
       "tag": "Team Lead",
       "description": "",
       "section": ""
@@ -164,7 +164,7 @@
       "team": "motion",
       "parent": "trung-nguyen",
       "skills": [],
-      "photo": "",
+      "photo": "photos/thach-pham-mxojqc07.jpg",
       "tag": "Sub Lead · Motion",
       "description": "",
       "section": "Motion"
@@ -176,7 +176,7 @@
       "team": "motion",
       "parent": "thach-pham",
       "skills": [],
-      "photo": "",
+      "photo": "photos/thoi-le-mxojqe0f.jpg",
       "tag": "Motion Graphic",
       "description": "",
       "section": "Motion"
@@ -188,7 +188,7 @@
       "team": "motion",
       "parent": "thach-pham",
       "skills": [],
-      "photo": "",
+      "photo": "photos/dang-nguyen-mxojqg8o.jpg",
       "tag": "Motion Designer",
       "description": "",
       "section": "Motion"
@@ -212,7 +212,7 @@
       "team": "motion",
       "parent": "trung-nguyen",
       "skills": [],
-      "photo": "",
+      "photo": "photos/huy-vo-mxojqhy9.jpg",
       "tag": "Sub Lead · Graphic",
       "description": "",
       "section": "Graphic"
@@ -224,7 +224,7 @@
       "team": "motion",
       "parent": "huy-vo",
       "skills": [],
-      "photo": "",
+      "photo": "photos/nguyen-ho-mxojqjty.jpg",
       "tag": "Graphic Designer",
       "description": "",
       "section": "Graphic"
@@ -236,7 +236,7 @@
       "team": "motion",
       "parent": "huy-vo",
       "skills": [],
-      "photo": "",
+      "photo": "photos/lieu-truong-mxojqlom.jpg",
       "tag": "Graphic Designer",
       "description": "",
       "section": "Graphic"
@@ -248,7 +248,7 @@
       "team": "content",
       "parent": "nguyen-truong",
       "skills": [],
-      "photo": "",
+      "photo": "photos/abby-mxojqntw.jpg",
       "tag": "Content Editor",
       "description": "",
       "section": ""
@@ -260,7 +260,7 @@
       "team": "content",
       "parent": "nguyen-truong",
       "skills": [],
-      "photo": "",
+      "photo": "photos/piotr-krzewinski-mxojqvgo.jpg",
       "tag": "Content Producer",
       "description": "",
       "section": ""
@@ -272,7 +272,7 @@
       "team": "production",
       "parent": "nguyen-truong",
       "skills": [],
-      "photo": "",
+      "photo": "photos/heidi-mxojqq0b.jpg",
       "tag": "Coordinator",
       "description": "",
       "section": ""
