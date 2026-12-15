@@ -397,15 +397,19 @@
         {
           "text": "QC Design",
           "roles": [
-            "Graphic Design Lead/ Sub-lead",
+            "Graphic Design Lead/ Sub-team lead",
             "Content Team (and Editorial Team)"
           ]
         },
         {
           "text": "Motion Animation",
           "roles": [
-            "Motion Graphic Designer"
+            "Motion Designer"
           ]
+        },
+        {
+          "text": "",
+          "roles": []
         }
       ],
       "lanes": [
@@ -454,39 +458,13 @@
         }
       ],
       "description": "",
-      "details": [],
-      "parallel": true
-    },
-    {
-      "id": "qc",
-      "name": "QC",
-      "lanes": [
+      "details": [
         {
-          "label": "Animation",
-          "note": "",
-          "people": [
-            "trung-nguyen",
-            "thach-pham",
-            "huy-vo"
-          ]
-        },
-        {
-          "label": "Edit",
-          "note": "Peer cross-review · rotating, no fixed QC owner",
-          "people": [
-            "dustin-ngo",
-            "long-nguyen",
-            "thinh-pham",
-            "phuc-tran",
-            "chau-phan",
-            "tung-mai",
-            "cuong-nguyen",
-            "khanh-bui"
-          ]
+          "text": "",
+          "roles": []
         }
       ],
-      "description": "",
-      "details": []
+      "parallel": false
     },
     {
       "id": "video-delivery",
@@ -501,7 +479,18 @@
         }
       ],
       "description": "",
-      "details": []
+      "details": [
+        {
+          "text": "QC internal ",
+          "roles": [
+            "Design Sub-Team Lead",
+            "Motion Sub-Team Lead",
+            "Senior Editor",
+            "Content Team",
+            "PM"
+          ]
+        }
+      ]
     }
   ]
 }
