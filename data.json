@@ -389,6 +389,12 @@
       "description": "Create the visual and motion elements that support the footage, such as titles, lower thirds, infographics, transitions and animated scenes. Designs are reviewed and approved before they are animated, which avoids rework later.",
       "details": [
         {
+          "text": "Develop Branding/Concept",
+          "roles": [
+            "Graphic Designer"
+          ]
+        },
+        {
           "text": "Design Animation",
           "roles": [
             "Graphic Designer"
@@ -397,12 +403,25 @@
         {
           "text": "QC Design",
           "roles": [
-            "Graphic Design Lead/ Sub-team lead",
-            "Content Team (and Editorial Team)"
+            "Graphic Design",
+            "Content Team",
+            "Editorial Team"
+          ]
+        },
+        {
+          "text": "Timing Animation",
+          "roles": [
+            "Motion Designer"
           ]
         },
         {
           "text": "Motion Animation",
+          "roles": [
+            "Motion Designer"
+          ]
+        },
+        {
+          "text": "QC Motion",
           "roles": [
             "Motion Designer"
           ]
