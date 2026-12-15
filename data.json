@@ -390,6 +390,12 @@
       "description": "",
       "details": [
         {
+          "text": "Develop Concept/Branding ",
+          "roles": [
+            "Graphic Designer"
+          ]
+        },
+        {
           "text": "Design Animation",
           "roles": [
             "Graphic Designer"
@@ -398,8 +404,14 @@
         {
           "text": "QC Design",
           "roles": [
-            "Graphic Design Lead/ Sub-team lead",
+            "Graphic Design",
             "Content Team (and Editorial Team)"
+          ]
+        },
+        {
+          "text": "Timing Animation",
+          "roles": [
+            "Motion Designer"
           ]
         },
         {
@@ -409,8 +421,10 @@
           ]
         },
         {
-          "text": "",
-          "roles": []
+          "text": "QC Motion",
+          "roles": [
+            "Motion Designer"
+          ]
         }
       ],
       "lanes": [
