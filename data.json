@@ -381,7 +381,8 @@
             "Nguyen Truong"
           ]
         }
-      ]
+      ],
+      "parallel": true
     },
     {
       "id": "animation",
